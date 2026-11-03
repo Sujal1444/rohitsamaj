@@ -37,7 +37,7 @@ export function SiteHeader({ country = "UK" }: { country?: Country }) {
         <Link to={home} className="text-xl leading-7 font-semibold" aria-label="Rohit Samaj home">
           Rohit<span className="font-normal">samaj</span>
         </Link>
-        <nav className="hidden items-center gap-6 text-[16px] leading-6 md:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-6 text-[17px] leading-6 md:flex" aria-label="Main navigation">
           <Link to={home} className={navClass(onHome)} aria-current={onHome ? "page" : undefined}>
             Home
           </Link>
@@ -82,7 +82,7 @@ export function SiteHeader({ country = "UK" }: { country?: Country }) {
         </div>
       </div>
       {open ? (
-        <nav className="flex flex-col gap-3 border-t border-border px-5 py-4 text-[16px] md:hidden" aria-label="Mobile navigation">
+        <nav className="flex flex-col gap-3 border-t border-border px-5 py-4 text-[17px] md:hidden" aria-label="Mobile navigation">
           <Link to={home} className={navClass(onHome)} onClick={() => setOpen(false)} aria-current={onHome ? "page" : undefined}>
             Home
           </Link>

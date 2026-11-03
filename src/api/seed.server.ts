@@ -61,6 +61,40 @@ export async function seedDatabase() {
     if (docs.length) await categories.insertMany(docs);
   }
 
+  // Add newly bundled categories to databases that were seeded previously.
+  const existingShradhanjali = await categories.find({ name: "Shradhanjali" }).toArray();
+  const existingCountries = new Set(existingShradhanjali.map((item) => item.country));
+  for (const item of services.filter((service) => service.name === "Shradhanjali")) {
+    await categories.updateOne(
+      { name: item.name, country: item.country },
+      { $set: { image: item.image, groupIds: groupsForCategory(item.name), sourceUrl: item.sourceUrl } },
+    );
+  }
+  const missingShradhanjali = services.filter(
+    (item) => item.name === "Shradhanjali" && !existingCountries.has(item.country),
+  );
+  if (missingShradhanjali.length) {
+    const now = new Date();
+    const docs: CategoryDoc[] = await Promise.all(
+      missingShradhanjali.map(async (item) => {
+        const highest = await categories.find({ country: item.country }).sort({ serviceOrder: -1 }).limit(1).next();
+        return {
+          _id: new ObjectId(),
+          name: item.name,
+          slug: slugify(item.name),
+          country: item.country,
+          image: item.image,
+          serviceOrder: (highest?.serviceOrder ?? 0) + 1,
+          groupIds: groupsForCategory(item.name),
+          sourceUrl: item.sourceUrl,
+          createdAt: now,
+          updatedAt: now,
+        };
+      }),
+    );
+    await categories.insertMany(docs);
+  }
+
   for (const country of ["UK", "India"] as const) {
     const missingOrder = await categories.find({ country, serviceOrder: { $exists: false } }).sort({ name: 1 }).toArray();
     if (missingOrder.length) {

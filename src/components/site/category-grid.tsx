@@ -70,7 +70,15 @@ export function CategoryGrid({ country, categories, listings }: { country: Count
           ) : (
             visible.map((item) => {
               const count = listingCount(country, item.name, listings);
-              const categoryImage = country !== "UK" ? item.image : item.name === "Driving School" ? "/images/driving-school.png" : item.name === "Handy Man" ? "/images/handyman-category.png" : item.image;
+              const categoryImage = item.name === "Shradhanjali"
+                ? "/images/shradhanjali.png"
+                : country !== "UK"
+                  ? item.image
+                  : item.name === "Driving School"
+                    ? "/images/driving-school.png"
+                    : item.name === "Handy Man"
+                      ? "/images/handyman-category.png"
+                      : item.image;
               return (
                 <Link
                   key={item.name}
