@@ -72,6 +72,8 @@ export function CategoryGrid({ country, categories, listings }: { country: Count
               const count = listingCount(country, item.name, listings);
               const categoryImage = item.name === "Shradhanjali"
                 ? "/images/shradhanjali.png"
+                : item.name === "Community Events"
+                  ? "/images/community-events.png"
                 : country !== "UK"
                   ? item.image
                   : item.name === "Driving School"

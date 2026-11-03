@@ -62,21 +62,24 @@ export async function seedDatabase() {
   }
 
   // Add newly bundled categories to databases that were seeded previously.
-  const existingShradhanjali = await categories.find({ name: "Shradhanjali" }).toArray();
-  const existingCountries = new Set(existingShradhanjali.map((item) => item.country));
-  for (const item of services.filter((service) => service.name === "Shradhanjali")) {
+  const newlyBundledCategories = new Set(["Shradhanjali", "Community Events"]);
+  const existingBundledCategories = await categories
+    .find({ name: { $in: [...newlyBundledCategories] } })
+    .toArray();
+  const existingKeys = new Set(existingBundledCategories.map((item) => `${item.country}:${item.name}`));
+  for (const item of services.filter((service) => newlyBundledCategories.has(service.name))) {
     await categories.updateOne(
       { name: item.name, country: item.country },
       { $set: { image: item.image, groupIds: groupsForCategory(item.name), sourceUrl: item.sourceUrl } },
     );
   }
-  const missingShradhanjali = services.filter(
-    (item) => item.name === "Shradhanjali" && !existingCountries.has(item.country),
+  const missingBundledCategories = services.filter(
+    (item) => newlyBundledCategories.has(item.name) && !existingKeys.has(`${item.country}:${item.name}`),
   );
-  if (missingShradhanjali.length) {
+  if (missingBundledCategories.length) {
     const now = new Date();
     const docs: CategoryDoc[] = await Promise.all(
-      missingShradhanjali.map(async (item) => {
+      missingBundledCategories.map(async (item) => {
         const highest = await categories.find({ country: item.country }).sort({ serviceOrder: -1 }).limit(1).next();
         return {
           _id: new ObjectId(),

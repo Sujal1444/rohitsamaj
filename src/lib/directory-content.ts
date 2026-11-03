@@ -36,6 +36,7 @@ const indiaCategories = [
   ["Commercial", "commercial.jpg"],
   ["Coworking", "coworking.jpg"],
   ["Culture", "culture.jpg"],
+  ["Community Events", "community-events.png"],
   ["Education", "education.jpg"],
   ["Electronics", "electronics.jpg"],
   ["Family House", "family-house.jpg"],
@@ -68,6 +69,7 @@ const ukCategories = [
   ["Commercial", "commercial.jpg"],
   ["Coworking", "coworking.jpg"],
   ["Culture", "culture.jpg"],
+  ["Community Events", "community-events.png"],
   ["Education", "education.jpg"],
   ["Electronics", "electronics.jpg"],
   ["Family House", "family-house.jpg"],
@@ -284,7 +286,7 @@ export const categoryGroups = [
   {
     id: "lifestyle",
     label: "Lifestyle",
-    categories: ["Culture", "Gym & Fitness", "Health & Beauty", "Outdoor Activities", "Place", "Salon", "Shopping", "Shradhanjali", "Tour"],
+    categories: ["Community Events", "Culture", "Gym & Fitness", "Health & Beauty", "Outdoor Activities", "Place", "Salon", "Shopping", "Shradhanjali", "Tour"],
   },
 ] as const;
 
