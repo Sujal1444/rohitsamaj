@@ -1,11 +1,63 @@
-import { Link, useNavigate, useRouterState, useRouteContext } from "@tanstack/react-router";
+import { logoutFn } from "@/api/auth";
+import { countryPath, type Country } from "@/lib/directory-content";
+import { Link, useNavigate, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
-import { countryPath, type Country } from "@/lib/directory-content";
-import { logoutFn } from "@/api/auth";
 
 function navClass(active: boolean) {
   return active ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground";
+}
+
+const flagClass = "h-3.5 w-auto shrink-0 rounded-[2px] ring-1 ring-foreground/15";
+
+function UkFlag() {
+  return (
+    <svg viewBox="0 0 60 30" className={flagClass} aria-hidden="true">
+      <clipPath id="uk-flag-shape">
+        <rect width="60" height="30" />
+      </clipPath>
+      <clipPath id="uk-flag-diag">
+        <path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" />
+      </clipPath>
+      <g clipPath="url(#uk-flag-shape)">
+        <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
+        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" strokeWidth="6" />
+        <path
+          d="M0,0 L60,30 M60,0 L0,30"
+          clipPath="url(#uk-flag-diag)"
+          stroke="#C8102E"
+          strokeWidth="4"
+        />
+        <path d="M30,0 v30 M0,15 h60" stroke="#fff" strokeWidth="10" />
+        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" strokeWidth="6" />
+      </g>
+    </svg>
+  );
+}
+
+function IndiaFlag() {
+  const spokes = Array.from({ length: 24 }, (_, index) => index * 15);
+  return (
+    <svg viewBox="0 0 60 40" className={flagClass} aria-hidden="true">
+      <rect width="60" height="13.333" fill="#FF9933" />
+      <rect y="13.333" width="60" height="13.334" fill="#FFFFFF" />
+      <rect y="26.667" width="60" height="13.333" fill="#138808" />
+      <circle cx="30" cy="20" r="5.2" fill="none" stroke="#000080" strokeWidth="0.7" />
+      {spokes.map((angle) => (
+        <line
+          key={angle}
+          x1="30"
+          y1="20"
+          x2="30"
+          y2="15.1"
+          stroke="#000080"
+          strokeWidth="0.35"
+          transform={`rotate(${angle} 30 20)`}
+        />
+      ))}
+      <circle cx="30" cy="20" r="0.85" fill="#000080" />
+    </svg>
+  );
 }
 
 export function SiteHeader({ country = "UK" }: { country?: Country }) {
@@ -15,7 +67,8 @@ export function SiteHeader({ country = "UK" }: { country?: Country }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const home = countryPath(country);
   const onDirectory = pathname.startsWith("/india") || pathname.startsWith("/uk");
-  const onHome = pathname === "/india" || pathname === "/india/" || pathname === "/uk" || pathname === "/uk/";
+  const onHome =
+    pathname === "/india" || pathname === "/india/" || pathname === "/uk" || pathname === "/uk/";
 
   const links = [
     { to: "/about" as const, label: "About", match: "/about" },
@@ -34,68 +87,133 @@ export function SiteHeader({ country = "UK" }: { country?: Country }) {
   return (
     <header className="border-b border-border bg-background">
       <div className="mx-auto flex h-[76px] w-full max-w-6xl items-center justify-between gap-4 px-5">
-        <Link to={home} className="text-xl leading-7 font-semibold" aria-label="Rohit Samaj home">
+        <Link
+          to={home}
+          className="text-[24px] leading-7 font-semibold"
+          aria-label="Rohit Samaj home"
+        >
           Rohit<span className="font-normal">samaj</span>
         </Link>
-        <nav className="hidden items-center gap-6 text-[17px] leading-6 md:flex" aria-label="Main navigation">
+        <nav
+          className="hidden items-center gap-6 text-[20px] leading-6 md:flex"
+          aria-label="Main navigation"
+        >
           <Link to={home} className={navClass(onHome)} aria-current={onHome ? "page" : undefined}>
             Home
           </Link>
           {links.map((item) => {
             const active = pathname === item.match || pathname.startsWith(`${item.match}/`);
             return (
-              <Link key={item.to} to={item.to} className={navClass(active)} aria-current={active ? "page" : undefined}>
+              <Link
+                key={item.to}
+                to={item.to}
+                className={navClass(active)}
+                aria-current={active ? "page" : undefined}
+              >
                 {item.label}
               </Link>
             );
           })}
           {user?.role === "admin" ? (
-            <Link to="/admin" className={navClass(pathname.startsWith("/admin"))} aria-current={pathname.startsWith("/admin") ? "page" : undefined}>
+            <Link
+              to="/admin"
+              className={navClass(pathname.startsWith("/admin"))}
+              aria-current={pathname.startsWith("/admin") ? "page" : undefined}
+            >
               Admin
             </Link>
           ) : null}
         </nav>
         <div className="flex items-center gap-3">
-          <nav className="flex items-center gap-2 text-[16px]" aria-label="Country">
-            <Link to="/uk" className={country === "UK" && onDirectory ? "font-semibold text-primary" : "text-muted-foreground"} aria-current={country === "UK" && onDirectory ? "page" : undefined}>
+          <nav className="flex items-center gap-2 text-[20px]" aria-label="Country">
+            <Link
+              to="/uk"
+              className={
+                country === "UK" && onDirectory
+                  ? "inline-flex items-center gap-1.5 font-semibold text-primary"
+                  : "inline-flex items-center gap-1.5 text-muted-foreground"
+              }
+              aria-current={country === "UK" && onDirectory ? "page" : undefined}
+            >
+              <UkFlag />
               UK
             </Link>
             <span className="text-border" aria-hidden="true">
               /
             </span>
-            <Link to="/india" className={country === "India" && onDirectory ? "font-semibold text-primary" : "text-muted-foreground"} aria-current={country === "India" && onDirectory ? "page" : undefined}>
+            <Link
+              to="/india"
+              className={
+                country === "India" && onDirectory
+                  ? "inline-flex items-center gap-1.5 font-semibold text-primary"
+                  : "inline-flex items-center gap-1.5 text-muted-foreground"
+              }
+              aria-current={country === "India" && onDirectory ? "page" : undefined}
+            >
+              <IndiaFlag />
               India
             </Link>
           </nav>
           {user ? (
-            <button type="button" onClick={onLogout} className="hidden rounded-md border border-border px-3 py-2 text-sm font-medium sm:inline-flex">
+            <button
+              type="button"
+              onClick={onLogout}
+              className="hidden rounded-md border border-border px-3 py-2 text-sm font-medium sm:inline-flex text-[18px]"
+            >
               Logout
             </button>
           ) : (
-            <Link to="/register" className="hidden rounded-md border border-border px-3 py-2 text-sm font-medium sm:inline-flex">
+            <Link
+              to="/register"
+              className="hidden rounded-md border border-border px-3 py-2 text-sm font-medium sm:inline-flex text-[18px]"
+            >
               Register
             </Link>
           )}
-          <button type="button" className="inline-flex size-10 items-center justify-center rounded-md md:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+          <button
+            type="button"
+            className="inline-flex size-10 items-center justify-center rounded-md md:hidden"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+          >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
       </div>
       {open ? (
-        <nav className="flex flex-col gap-3 border-t border-border px-5 py-4 text-[17px] md:hidden" aria-label="Mobile navigation">
-          <Link to={home} className={navClass(onHome)} onClick={() => setOpen(false)} aria-current={onHome ? "page" : undefined}>
+        <nav
+          className="flex flex-col gap-3 border-t border-border px-5 py-4 text-[17px] md:hidden"
+          aria-label="Mobile navigation"
+        >
+          <Link
+            to={home}
+            className={navClass(onHome)}
+            onClick={() => setOpen(false)}
+            aria-current={onHome ? "page" : undefined}
+          >
             Home
           </Link>
           {links.map((item) => {
             const active = pathname === item.match;
             return (
-              <Link key={item.to} to={item.to} className={navClass(active)} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined}>
+              <Link
+                key={item.to}
+                to={item.to}
+                className={navClass(active)}
+                onClick={() => setOpen(false)}
+                aria-current={active ? "page" : undefined}
+              >
                 {item.label}
               </Link>
             );
           })}
           {user?.role === "admin" ? (
-            <Link to="/admin" className={navClass(pathname.startsWith("/admin"))} onClick={() => setOpen(false)}>
+            <Link
+              to="/admin"
+              className={navClass(pathname.startsWith("/admin"))}
+              onClick={() => setOpen(false)}
+            >
               Admin
             </Link>
           ) : null}
@@ -104,7 +222,11 @@ export function SiteHeader({ country = "UK" }: { country?: Country }) {
               Logout
             </button>
           ) : (
-            <Link to="/register" className={navClass(pathname === "/register")} onClick={() => setOpen(false)}>
+            <Link
+              to="/register"
+              className={navClass(pathname === "/register")}
+              onClick={() => setOpen(false)}
+            >
               Register
             </Link>
           )}

@@ -10,15 +10,21 @@ import {
 } from "./categories.server";
 
 export const fetchCategoriesFn = createServerFn({ method: "GET" })
-  .validator((data: unknown) => z.object({ country: z.enum(countries).optional() }).parse(data ?? {}))
+  .validator((data: unknown) =>
+    z.object({ country: z.enum(countries).optional() }).parse(data ?? {}),
+  )
   .handler(async ({ data }) => getCategories(data.country));
 
 export const fetchCategoryFn = createServerFn({ method: "GET" })
-  .validator((data: unknown) => z.object({ country: z.enum(countries), slug: z.string() }).parse(data))
+  .validator((data: unknown) =>
+    z.object({ country: z.enum(countries), slug: z.string() }).parse(data),
+  )
   .handler(async ({ data }) => getCategoryBySlug(data.country, data.slug));
 
 export const adminListCategoriesFn = createServerFn({ method: "GET" })
-  .validator((data: unknown) => z.object({ country: z.enum(countries).optional() }).parse(data ?? {}))
+  .validator((data: unknown) =>
+    z.object({ country: z.enum(countries).optional() }).parse(data ?? {}),
+  )
   .handler(async ({ data }) => adminListCategories(data.country));
 
 export const adminSaveCategoryFn = createServerFn({ method: "POST" })
@@ -32,6 +38,7 @@ export const adminSaveCategoryFn = createServerFn({ method: "POST" })
         serviceOrder: z.number().int().min(1).default(1),
         groupIds: z.array(z.string()).optional().default([]),
         sourceUrl: z.string().optional().default(""),
+        status: z.enum(["visible", "hidden"]),
       })
       .parse(data),
   )

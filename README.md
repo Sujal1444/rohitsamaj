@@ -23,6 +23,13 @@ Local business directory for India and the United Kingdom.
 - Cookie sessions + bcrypt (no third-party auth provider)
 - Roles: `admin` | `user`
 
+## Documentation
+
+Full system / database / API documentation for architecture review:  
+[`PROJECT_DOCUMENTATION.md`](./PROJECT_DOCUMENTATION.md)
+
+> Note: the backend is **TanStack Start server functions**, not Express.js. The doc explains that and includes an Express-style REST mapping for comparison.
+
 ## Development
 
 You need **Node.js**, **npm**, and a local **MongoDB** instance.

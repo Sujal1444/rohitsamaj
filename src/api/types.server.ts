@@ -4,6 +4,7 @@ import type { PublicUser, UserRole, UserStatus } from "@/lib/auth-types";
 
 export type { PublicUser, UserRole, UserStatus };
 export type ListingStatus = "published" | "pending" | "rejected";
+export type CategoryStatus = "visible" | "hidden";
 
 export type UserDoc = {
   _id: ObjectId;
@@ -36,6 +37,7 @@ export type CategoryDoc = {
   groupIds: string[];
   serviceOrder: number;
   sourceUrl: string;
+  status: CategoryStatus;
   createdAt: Date;
   updatedAt: Date;
 };

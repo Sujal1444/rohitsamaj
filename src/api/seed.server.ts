@@ -1,7 +1,12 @@
 import { ObjectId } from "mongodb";
 import bcrypt from "bcryptjs";
 import { categoryGroups, listings, services, slugify } from "@/lib/directory-content";
-import { categoriesCollection, ensureIndexes, listingsCollection, usersCollection } from "./db.server";
+import {
+  categoriesCollection,
+  ensureIndexes,
+  listingsCollection,
+  usersCollection,
+} from "./db.server";
 import { getEnv } from "./env.server";
 import type { CategoryDoc, ListingDoc, UserDoc } from "./types.server";
 
@@ -54,6 +59,7 @@ export async function seedDatabase() {
         serviceOrder,
         groupIds: groupsForCategory(item.name),
         sourceUrl: item.sourceUrl,
+        status: "visible",
         createdAt: now,
         updatedAt: now,
       };
@@ -66,21 +72,34 @@ export async function seedDatabase() {
   const existingBundledCategories = await categories
     .find({ name: { $in: [...newlyBundledCategories] } })
     .toArray();
-  const existingKeys = new Set(existingBundledCategories.map((item) => `${item.country}:${item.name}`));
+  const existingKeys = new Set(
+    existingBundledCategories.map((item) => `${item.country}:${item.name}`),
+  );
   for (const item of services.filter((service) => newlyBundledCategories.has(service.name))) {
     await categories.updateOne(
       { name: item.name, country: item.country },
-      { $set: { image: item.image, groupIds: groupsForCategory(item.name), sourceUrl: item.sourceUrl } },
+      {
+        $set: {
+          image: item.image,
+          groupIds: groupsForCategory(item.name),
+          sourceUrl: item.sourceUrl,
+        },
+      },
     );
   }
   const missingBundledCategories = services.filter(
-    (item) => newlyBundledCategories.has(item.name) && !existingKeys.has(`${item.country}:${item.name}`),
+    (item) =>
+      newlyBundledCategories.has(item.name) && !existingKeys.has(`${item.country}:${item.name}`),
   );
   if (missingBundledCategories.length) {
     const now = new Date();
     const docs: CategoryDoc[] = await Promise.all(
       missingBundledCategories.map(async (item) => {
-        const highest = await categories.find({ country: item.country }).sort({ serviceOrder: -1 }).limit(1).next();
+        const highest = await categories
+          .find({ country: item.country })
+          .sort({ serviceOrder: -1 })
+          .limit(1)
+          .next();
         return {
           _id: new ObjectId(),
           name: item.name,
@@ -90,6 +109,7 @@ export async function seedDatabase() {
           serviceOrder: (highest?.serviceOrder ?? 0) + 1,
           groupIds: groupsForCategory(item.name),
           sourceUrl: item.sourceUrl,
+          status: "visible",
           createdAt: now,
           updatedAt: now,
         };
@@ -98,10 +118,19 @@ export async function seedDatabase() {
     await categories.insertMany(docs);
   }
 
+  await categories.updateMany({ status: { $exists: false } }, { $set: { status: "visible" } });
+
   for (const country of ["UK", "India"] as const) {
-    const missingOrder = await categories.find({ country, serviceOrder: { $exists: false } }).sort({ name: 1 }).toArray();
+    const missingOrder = await categories
+      .find({ country, serviceOrder: { $exists: false } })
+      .sort({ name: 1 })
+      .toArray();
     if (missingOrder.length) {
-      const highest = await categories.find({ country, serviceOrder: { $exists: true } }).sort({ serviceOrder: -1 }).limit(1).next();
+      const highest = await categories
+        .find({ country, serviceOrder: { $exists: true } })
+        .sort({ serviceOrder: -1 })
+        .limit(1)
+        .next();
       const startingOrder = (highest?.serviceOrder ?? 0) + 1;
       await categories.bulkWrite(
         missingOrder.map((doc, index) => ({
