@@ -51,6 +51,7 @@ const indiaCategories = [
   ["Outdoor Activities", "outdoor-activities.jpg"],
   ["Place", "place.jpg"],
   ["Property", "property.jpg"],
+  ["Photography", "culture.jpg"],
   ["Residential", "residential.jpg"],
   ["Salon", "salon.jpg"],
   ["Shopping", "shopping.jpg"],
@@ -160,6 +161,24 @@ function listing(input: Omit<Listing, "slug" | "phoneHref"> & { phone: string })
 }
 
 export const listings: Listing[] = [
+  listing({
+    id: "omx-photography",
+    name: "OMX Photography",
+    category: "Photography",
+    directoryType: "Business",
+    country: "India",
+    city: "India",
+    image: siteImage("culture.jpg"),
+    rating: null,
+    reviews: 0,
+    phone: "9898612929",
+    address: "India",
+    description: "OMX Photography offers digital and modelling photography, child portfolios, family photography, and photography and videography services. Contact Viral Gohil or Ankur Gohil.",
+    serviceDetails: ["Digital and modelling photography", "Child portfolios", "Family photography", "Photography and videography", "Viral Gohil: 98986 12929", "Ankur Gohil: 99044 13394"],
+    sourceUrl: "https://rohitsamaj.com/en-us/directory/business/omx-photography/",
+    featured: false,
+    listedAt: null,
+  }),
   listing({
     id: "shree-sai-survey",
     name: "Shree Sai Survey",
@@ -281,7 +300,7 @@ export const categoryGroups = [
   {
     id: "services",
     label: "Services",
-    categories: ["Automotive", "Business", "Driving School", "Education", "Electronics", "Handy Man", "IT Services"],
+    categories: ["Automotive", "Business", "Driving School", "Education", "Electronics", "Handy Man", "IT Services", "Photography"],
   },
   {
     id: "lifestyle",

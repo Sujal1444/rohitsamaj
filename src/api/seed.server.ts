@@ -68,7 +68,7 @@ export async function seedDatabase() {
   }
 
   // Add newly bundled categories to databases that were seeded previously.
-  const newlyBundledCategories = new Set(["Shradhanjali", "Community Events"]);
+  const newlyBundledCategories = new Set(["Shradhanjali", "Community Events", "Photography"]);
   const existingBundledCategories = await categories
     .find({ name: { $in: [...newlyBundledCategories] } })
     .toArray();
@@ -171,6 +171,37 @@ export async function seedDatabase() {
       updatedAt: now,
     }));
     if (docs.length) await listingCol.insertMany(docs);
+  }
+
+  // Add newly bundled directory records to databases that already contain listings.
+  const photographyListing = listings.find((item) => item.id === "omx-photography");
+  if (photographyListing && !(await listingCol.findOne({ id: photographyListing.id }))) {
+    const now = new Date();
+    await listingCol.insertOne({
+      _id: new ObjectId(),
+      id: photographyListing.id,
+      name: photographyListing.name,
+      slug: photographyListing.slug,
+      category: photographyListing.category,
+      directoryType: photographyListing.directoryType,
+      country: photographyListing.country,
+      city: photographyListing.city,
+      image: photographyListing.image,
+      rating: photographyListing.rating,
+      reviews: photographyListing.reviews,
+      phone: photographyListing.phone,
+      phoneHref: photographyListing.phoneHref,
+      address: photographyListing.address,
+      description: photographyListing.description,
+      serviceDetails: photographyListing.serviceDetails,
+      sourceUrl: photographyListing.sourceUrl,
+      featured: photographyListing.featured,
+      listedAt: photographyListing.listedAt,
+      status: "published",
+      ownerId: null,
+      createdAt: now,
+      updatedAt: now,
+    });
   }
 
   return { ok: true as const };
