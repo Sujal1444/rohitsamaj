@@ -825,9 +825,11 @@ function AdminListingsPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={async () => {
-                if (!pendingDelete) return;
-                await adminDeleteListingFn({ data: { id: pendingDelete.id } });
+              onClick={async (event) => {
+                event.preventDefault();
+                const target = pendingDelete;
+                if (!target) return;
+                await adminDeleteListingFn({ data: { id: target.id } });
                 setPendingDelete(null);
                 setMessage("Listing deleted.");
                 await refresh();

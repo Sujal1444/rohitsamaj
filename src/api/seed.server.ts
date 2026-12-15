@@ -2,6 +2,7 @@ import { ObjectId } from "mongodb";
 import bcrypt from "bcryptjs";
 import { categoryGroups, listings, services, slugify } from "@/lib/directory-content";
 import {
+  appMetaCollection,
   categoriesCollection,
   ensureIndexes,
   listingsCollection,
@@ -187,7 +188,11 @@ export async function seedDatabase() {
   const existingListingIds = new Set(
     (await listingCol.find({}, { projection: { id: 1 } }).toArray()).map((doc) => doc.id),
   );
-  const missingListings = listings.filter((item) => !existingListingIds.has(item.id));
+  const seedMeta = await appMetaCollection().then((col) => col.findOne({ _id: "seed" }));
+  const suppressedListingIds = new Set(seedMeta?.suppressedListingIds ?? []);
+  const missingListings = listings.filter(
+    (item) => !existingListingIds.has(item.id) && !suppressedListingIds.has(item.id),
+  );
   if (missingListings.length) {
     const now = new Date();
     await listingCol.insertMany(

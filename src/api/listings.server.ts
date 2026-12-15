@@ -8,7 +8,7 @@ import {
   type Listing,
 } from "@/lib/directory-content";
 import { getSessionUser, requireAdmin, requireUser } from "./auth.server";
-import { listingsCollection, usersCollection } from "./db.server";
+import { appMetaCollection, listingsCollection, usersCollection } from "./db.server";
 import { storeListingImage } from "./listing-images.server";
 import { seedDatabase } from "./seed.server";
 import type { ListingDoc, ListingStatus } from "./types.server";
@@ -20,7 +20,9 @@ function phoneHref(phone: string, country: Country) {
   return country === "India" ? `tel:+91${local}` : `tel:+44${local}`;
 }
 
-export function toListing(doc: ListingDoc): Listing & { status: ListingStatus; ownerId: string | null } {
+export function toListing(
+  doc: ListingDoc,
+): Listing & { status: ListingStatus; ownerId: string | null } {
   return {
     id: doc.id,
     name: doc.name,
@@ -232,6 +234,13 @@ export async function adminDeleteListing(data: { id: string }) {
   await requireAdmin();
   const col = await listingsCollection();
   await col.deleteOne({ id: data.id });
+  // Keep seed from re-adding bundled demos the admin intentionally removed.
+  const meta = await appMetaCollection();
+  await meta.updateOne(
+    { _id: "seed" },
+    { $addToSet: { suppressedListingIds: data.id } },
+    { upsert: true },
+  );
   return { ok: true as const };
 }
 
@@ -245,7 +254,10 @@ export async function toggleSavedListing(listingId: string) {
   if (saved.has(listingId)) saved.delete(listingId);
   else saved.add(listingId);
   const next = [...saved];
-  await users.updateOne({ _id: user._id }, { $set: { savedListingIds: next, updatedAt: new Date() } });
+  await users.updateOne(
+    { _id: user._id },
+    { $set: { savedListingIds: next, updatedAt: new Date() } },
+  );
   return { ok: true as const, saved: next };
 }
 

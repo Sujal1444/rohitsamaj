@@ -42,6 +42,15 @@ export async function listingsCollection() {
   return (await getDb()).collection<ListingDoc>("listings");
 }
 
+export type AppMetaDoc = {
+  _id: string;
+  suppressedListingIds?: string[];
+};
+
+export async function appMetaCollection() {
+  return (await getDb()).collection<AppMetaDoc>("appMeta");
+}
+
 export async function ensureIndexes() {
   const users = await usersCollection();
   const sessions = await sessionsCollection();
