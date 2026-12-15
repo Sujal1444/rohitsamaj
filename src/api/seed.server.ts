@@ -68,7 +68,12 @@ export async function seedDatabase() {
   }
 
   // Add newly bundled categories to databases that were seeded previously.
-  const newlyBundledCategories = new Set(["Shradhanjali", "Community Events", "Photography"]);
+  const newlyBundledCategories = new Set([
+    "Shradhanjali",
+    "Community Events",
+    "Photography",
+    "Real Estate",
+  ]);
   const existingBundledCategories = await categories
     .find({ name: { $in: [...newlyBundledCategories] } })
     .toArray();
@@ -119,6 +124,11 @@ export async function seedDatabase() {
   }
 
   await categories.updateMany({ status: { $exists: false } }, { $set: { status: "visible" } });
+  // Keep community-highlight categories public so main-nav Community links resolve.
+  await categories.updateMany(
+    { name: { $in: ["Community Events", "Shradhanjali", "Real Estate"] } },
+    { $set: { status: "visible", updatedAt: new Date() } },
+  );
 
   for (const country of ["UK", "India"] as const) {
     const missingOrder = await categories
@@ -174,34 +184,39 @@ export async function seedDatabase() {
   }
 
   // Add newly bundled directory records to databases that already contain listings.
-  const photographyListing = listings.find((item) => item.id === "omx-photography");
-  if (photographyListing && !(await listingCol.findOne({ id: photographyListing.id }))) {
+  const existingListingIds = new Set(
+    (await listingCol.find({}, { projection: { id: 1 } }).toArray()).map((doc) => doc.id),
+  );
+  const missingListings = listings.filter((item) => !existingListingIds.has(item.id));
+  if (missingListings.length) {
     const now = new Date();
-    await listingCol.insertOne({
-      _id: new ObjectId(),
-      id: photographyListing.id,
-      name: photographyListing.name,
-      slug: photographyListing.slug,
-      category: photographyListing.category,
-      directoryType: photographyListing.directoryType,
-      country: photographyListing.country,
-      city: photographyListing.city,
-      image: photographyListing.image,
-      rating: photographyListing.rating,
-      reviews: photographyListing.reviews,
-      phone: photographyListing.phone,
-      phoneHref: photographyListing.phoneHref,
-      address: photographyListing.address,
-      description: photographyListing.description,
-      serviceDetails: photographyListing.serviceDetails,
-      sourceUrl: photographyListing.sourceUrl,
-      featured: photographyListing.featured,
-      listedAt: photographyListing.listedAt,
-      status: "published",
-      ownerId: null,
-      createdAt: now,
-      updatedAt: now,
-    });
+    await listingCol.insertMany(
+      missingListings.map((item) => ({
+        _id: new ObjectId(),
+        id: item.id,
+        name: item.name,
+        slug: item.slug,
+        category: item.category,
+        directoryType: item.directoryType,
+        country: item.country,
+        city: item.city,
+        image: item.image,
+        rating: item.rating,
+        reviews: item.reviews,
+        phone: item.phone,
+        phoneHref: item.phoneHref,
+        address: item.address,
+        description: item.description,
+        serviceDetails: item.serviceDetails,
+        sourceUrl: item.sourceUrl,
+        featured: item.featured,
+        listedAt: item.listedAt,
+        status: "published" as const,
+        ownerId: null,
+        createdAt: now,
+        updatedAt: now,
+      })),
+    );
   }
 
   return { ok: true as const };

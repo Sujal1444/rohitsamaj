@@ -1,8 +1,20 @@
 import { logoutFn } from "@/api/auth";
-import { countryPath, type Country } from "@/lib/directory-content";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { countryPath, slugify, type Country } from "@/lib/directory-content";
 import { Link, useNavigate, useRouteContext, useRouterState } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { useState } from "react";
+
+const communityLinks = [
+  { label: "Community Events", slug: slugify("Community Events") },
+  { label: "Shradhanjali", slug: slugify("Shradhanjali") },
+  { label: "Real Estate", slug: slugify("Real Estate") },
+] as const;
 
 function navClass(active: boolean) {
   return active ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground";
@@ -62,13 +74,16 @@ function IndiaFlag() {
 
 export function SiteHeader({ country = "UK" }: { country?: Country }) {
   const [open, setOpen] = useState(false);
+  const [communityOpen, setCommunityOpen] = useState(false);
   const navigate = useNavigate();
   const { user } = useRouteContext({ from: "__root__" });
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const home = countryPath(country);
+  const categoryTo = country === "India" ? "/india/category/$slug" : "/uk/category/$slug";
   const onDirectory = pathname.startsWith("/india") || pathname.startsWith("/uk");
   const onHome =
     pathname === "/india" || pathname === "/india/" || pathname === "/uk" || pathname === "/uk/";
+  const onCommunity = communityLinks.some((item) => pathname.includes(`/category/${item.slug}`));
 
   const links = [
     { to: "/about" as const, label: "About", match: "/about" },
@@ -86,7 +101,7 @@ export function SiteHeader({ country = "UK" }: { country?: Country }) {
 
   return (
     <header className="border-b border-border bg-background">
-      <div className="mx-auto flex h-[76px] w-full max-w-6xl items-center justify-between gap-4 px-5">
+      <div className="mx-auto flex h-[100px] w-full max-w-6xl items-center justify-between gap-4 px-5">
         <Link
           to={home}
           className="text-[24px] leading-7 font-semibold"
@@ -101,6 +116,28 @@ export function SiteHeader({ country = "UK" }: { country?: Country }) {
           <Link to={home} className={navClass(onHome)} aria-current={onHome ? "page" : undefined}>
             Home
           </Link>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              className={`inline-flex items-center gap-1 outline-none ${navClass(onCommunity)}`}
+              aria-current={onCommunity ? "page" : undefined}
+            >
+              Community
+              <ChevronDown className="size-4 opacity-70" aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="min-w-48">
+              {communityLinks.map((item) => (
+                <DropdownMenuItem key={item.slug} asChild>
+                  <Link
+                    to={categoryTo}
+                    params={{ slug: item.slug }}
+                    className="cursor-pointer text-base"
+                  >
+                    {item.label}
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
           {links.map((item) => {
             const active = pathname === item.match || pathname.startsWith(`${item.match}/`);
             return (
@@ -194,6 +231,39 @@ export function SiteHeader({ country = "UK" }: { country?: Country }) {
           >
             Home
           </Link>
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              className={`inline-flex items-center gap-1 text-left ${navClass(onCommunity || communityOpen)}`}
+              aria-expanded={communityOpen}
+              onClick={() => setCommunityOpen((value) => !value)}
+            >
+              Community
+              <ChevronDown
+                className={`size-4 opacity-70 transition-transform ${communityOpen ? "rotate-180" : ""}`}
+                aria-hidden="true"
+              />
+            </button>
+            {communityOpen ? (
+              <div className="ml-3 flex flex-col gap-2 border-l border-border pl-3">
+                {communityLinks.map((item) => {
+                  const active = pathname.includes(`/category/${item.slug}`);
+                  return (
+                    <Link
+                      key={item.slug}
+                      to={categoryTo}
+                      params={{ slug: item.slug }}
+                      className={navClass(active)}
+                      onClick={() => setOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
           {links.map((item) => {
             const active = pathname === item.match;
             return (
